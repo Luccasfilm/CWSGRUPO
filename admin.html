@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin · Painel de Leads</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-0: #0a0a0f;
+    --bg-1: #111118;
+    --bg-2: #1a1a24;
+    --bg-3: #22222e;
+    --bg-4: #2c2c3a;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.15);
+    --text: #e8e8f0;
+    --text-muted: #8888a0;
+    --text-dim: #555568;
+    --gold: #e8a020;
+    --gold-bright: #f5c842;
+    --gold-deep: #8b5e00;
+    --gold-bg: rgba(232,160,32,0.08);
+    --gold-border: rgba(232,160,32,0.25);
+    --danger: #ff4757;
+    --danger-bg: rgba(255,71,87,0.1);
+    --success: #2ed573;
+    --success-bg: rgba(46,213,115,0.1);
+  }
+
+  html { background: var(--bg-0); }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-0);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Login Screen ── */
+  .login-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    transition: opacity 0.5s, visibility 0.5s;
+  }
+
+  .login-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 3rem 2.5rem;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 20%; right: 20%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .login-icon {
+    width: 64px; height: 64px;
+    margin: 0 auto 1.5rem;
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-border);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+  }
+
+  .login-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    color: var(--text);
+  }
+
+  .login-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+  }
+
+  .form-group {
+    margin-bottom: 1rem;
+    text-align: left;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(232,160,32,0.15);
+  }
+
+  .form-input::placeholder { color: var(--text-dim); }
+
+  .login-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--gold-deep), var(--gold));
+    border: none;
+    border-radius: 10px;
+    color: #000;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-top: 0.5rem;
+  }
+
+  .login-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(232,160,32,0.3);
+  }
+
+  .login-error {
+    color: var(--danger);
+    font-size: 0.8rem;
+    margin-top: 0.8rem;
+    display: none;
+  }
+
+  .login-error.visible { display: block; }
+
+  /* ── Dashboard ── */
+  .dashboard {
+    display: none;
+    min-height: 100vh;
+  }
+
+  .dashboard.visible { display: block; }
+
+  /* Top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(12px);
+  }
+
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .topbar-logo {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--gold-deep), var(--gold));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: #000;
+  }
+
+  .topbar-title {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .topbar-title span { color: var(--gold); }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-icon {
+    padding: 8px 16px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-icon:hover {
+    background: var(--bg-3);
+    border-color: var(--border-hover);
+    color: var(--text);
+  }
+
+  .btn-icon.danger:hover {
+    background: var(--danger-bg);
+    border-color: rgba(255,71,87,0.3);
+    color: var(--danger);
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    padding: 1.5rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .stat-card {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.3rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .stat-card.gold::before { background: linear-gradient(90deg, var(--gold-deep), var(--gold)); }
+  .stat-card.green::before { background: linear-gradient(90deg, #1a8a4a, var(--success)); }
+
+  .stat-card-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .stat-card-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .stat-card-sub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Search + filters */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 2rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 16px 10px 40px;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23555568' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 14px center;
+  }
+
+  .search-box:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(232,160,32,0.1);
+  }
+
+  .search-box::placeholder { color: var(--text-dim); }
+
+  /* Table */
+  .table-wrap {
+    padding: 0 2rem 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .table-container {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.2);
+  }
+
+  .scroll-area {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+
+  thead th {
+    padding: 16px 14px;
+    background: var(--bg-2);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+
+  thead th:first-child { border-radius: 10px 0 0 0; }
+  thead th:last-child { border-radius: 0 10px 0 0; }
+
+  tbody tr {
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  tbody td {
+    padding: 14px 14px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .lead-name {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .lead-phone {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.82rem;
+    color: var(--gold);
+  }
+
+  .answer-chip {
+    display: inline-block;
+    padding: 3px 10px;
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin: 2px 3px 2px 0;
+    white-space: nowrap;
+  }
+
+  .date-text {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .btn-delete {
+    padding: 6px 12px;
+    background: transparent;
+    border: 1px solid rgba(255,71,87,0.2);
+    border-radius: 6px;
+    color: var(--danger);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-delete:hover {
+    background: var(--danger-bg);
+    border-color: rgba(255,71,87,0.4);
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+  }
+
+  .empty-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+
+  .empty-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .empty-desc {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+
+  /* Lead details expandable */
+  .answers-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-border);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--gold);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .answers-toggle:hover {
+    background: rgba(232,160,32,0.15);
+  }
+
+  .answers-detail {
+    display: none;
+    margin-top: 8px;
+  }
+
+  .answers-detail.open { display: block; }
+
+  .answer-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+  }
+
+  .answer-q {
+    color: var(--text-dim);
+    min-width: 140px;
+    flex-shrink: 0;
+  }
+
+  .answer-a {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    padding: 14px 24px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 0.88rem;
+    z-index: 200;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .topbar { padding: 1rem; }
+    .stats-row, .toolbar, .table-wrap { padding-left: 1rem; padding-right: 1rem; }
+    .stat-card-value { font-size: 1.5rem; }
+    .topbar-title { display: none; }
+  }
+
+  /* Loading spinner */
+  .spinner {
+    display: inline-block;
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LOGIN SCREEN ═══════════════ -->
+<div class="login-overlay" id="login-overlay">
+  <div class="login-card">
+    <div class="login-icon">🔐</div>
+    <div class="login-title">Painel Admin</div>
+    <div class="login-subtitle">Acesse para gerenciar os leads capturados</div>
+
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label" for="login-user">Usuário</label>
+        <input class="form-input" id="login-user" type="text" placeholder="Digite o usuário" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="login-pass">Senha</label>
+        <input class="form-input" id="login-pass" type="password" placeholder="Digite a senha" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="login-btn" id="login-btn">Entrar</button>
+      <div class="login-error" id="login-error">Usuário ou senha incorretos.</div>
+    </form>
+  </div>
+</div>
+
+<!-- ═══════════════ DASHBOARD ═══════════════ -->
+<div class="dashboard" id="dashboard">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo">JC</div>
+      <div class="topbar-title"><span>Junior Cardeal</span> · Leads</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-icon" onclick="refreshLeads()" title="Atualizar">🔄 Atualizar</button>
+      <button class="btn-icon" onclick="exportCSV()" title="Exportar CSV">📥 Exportar</button>
+      <button class="btn-icon danger" onclick="handleLogout()" title="Sair">🚪 Sair</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card gold">
+      <div class="stat-card-label">Total de Leads</div>
+      <div class="stat-card-value" id="stat-total">0</div>
+      <div class="stat-card-sub">Total de respostas do questionário</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-card-label">Leads Hoje</div>
+      <div class="stat-card-value" id="stat-today">0</div>
+      <div class="stat-card-sub">Novos leads nas últimas 24h</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-card-label">Esta Semana</div>
+      <div class="stat-card-value" id="stat-week">0</div>
+      <div class="stat-card-sub">Leads nos últimos 7 dias</div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="toolbar">
+    <input class="search-box" id="search-input" type="text" placeholder="Buscar por nome ou telefone…" oninput="filterLeads()">
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <div class="table-container">
+      <div class="scroll-area">
+        <table>
+          <thead>
+            <tr>
+              <th>Lead</th>
+              <th>Telefone</th>
+              <th>Respostas</th>
+              <th>Data</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="leads-body">
+            <tr><td colspan="5" style="text-align:center; padding:3rem; color:var(--text-dim)"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="empty-state" style="display:none">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">Nenhum lead encontrado</div>
+        <div class="empty-desc">Os leads aparecerão aqui após o preenchimento do questionário.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Config ──
+const API_BASE = window.location.port === '3000' ? window.location.origin : 'http://localhost:3000';
+let authToken = sessionStorage.getItem('admin_token') || null;
+let allLeads = [];
+
+const questions = [
+  "Nível de conhecimento",
+  "Tempo disponível",
+  "Perfil de investimento",
+  "Conhece Surebet",
+  "Valor para começar"
+];
+
+const optionsMap = [
+  ["Iniciante", "Intermediário", "Avançado"],
+  ["Menos de 1 hora", "1 a 3 horas", "Mais de 3 horas"],
+  ["Evita riscos", "Riscos moderados", "Busca retornos altos"],
+  ["Nunca ouvi falar", "Já ouvi, não entendo", "Já conheço"],
+  ["Até R$3.000", "R$3k – R$5k", "Acima de R$5.000"]
+];
+
+// ── Login ──
+function handleLogin(e) {
+  e.preventDefault();
+  const user = document.getElementById('login-user').value;
+  const pass = document.getElementById('login-pass').value;
+  const btn = document.getElementById('login-btn');
+  const error = document.getElementById('login-error');
+
+  btn.textContent = 'Entrando…';
+  btn.disabled = true;
+  error.classList.remove('visible');
+
+  fetch(API_BASE + '/api/admin/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: user, password: pass })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      authToken = data.token;
+      sessionStorage.setItem('admin_token', authToken);
+      document.getElementById('login-overlay').classList.add('hidden');
+      document.getElementById('dashboard').classList.add('visible');
+      refreshLeads();
+    } else {
+      error.classList.add('visible');
+    }
+  })
+  .catch(() => {
+    error.textContent = 'Erro de conexão com o servidor.';
+    error.classList.add('visible');
+  })
+  .finally(() => {
+    btn.textContent = 'Entrar';
+    btn.disabled = false;
+  });
+}
+
+// ── Auto-login if token stored ──
+if (authToken) {
+  document.getElementById('login-overlay').classList.add('hidden');
+  document.getElementById('dashboard').classList.add('visible');
+  refreshLeads();
+}
+
+// ── Logout ──
+function handleLogout() {
+  authToken = null;
+  sessionStorage.removeItem('admin_token');
+  location.reload();
+}
+
+// ── Fetch leads ──
+function refreshLeads() {
+  fetch(API_BASE + '/api/leads', {
+    headers: { 'Authorization': 'Bearer ' + authToken }
+  })
+  .then(r => {
+    if (r.status === 401) {
+      handleLogout();
+      return null;
+    }
+    return r.json();
+  })
+  .then(data => {
+    if (!data) return;
+    allLeads = (data.leads || []).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    
+    // Server also returns total, today, week explicitly from SQL now
+    document.getElementById('stat-total').textContent = data.total || 0;
+    document.getElementById('stat-today').textContent = data.today || 0;
+    document.getElementById('stat-week').textContent = data.week || 0;
+
+    renderLeads(allLeads);
+    showToast('Dados atualizados ✓');
+  })
+  .catch(() => showToast('Erro ao carregar leads'));
+}
+
+// ── Stats have been updated from the backend directly, removing local calc ──
+
+// ── Render ──
+function renderLeads(leads) {
+  const body = document.getElementById('leads-body');
+  const empty = document.getElementById('empty-state');
+
+  if (!leads.length) {
+    body.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+
+  body.innerHTML = leads.map((lead, idx) => {
+    const date = new Date(lead.created_at);
+    const dateStr = date.toLocaleDateString('pt-BR') + ' · ' + date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+    const answersPreview = (lead.answers || []).map((a, i) => {
+      const text = optionsMap[i] && optionsMap[i][a] !== undefined ? optionsMap[i][a] : '—';
+      return `<span class="answer-chip">${text}</span>`;
+    }).join('');
+
+    const answersDetail = (lead.answers || []).map((a, i) => {
+      const text = optionsMap[i] && optionsMap[i][a] !== undefined ? optionsMap[i][a] : '—';
+      return `<div class="answer-row"><span class="answer-q">${questions[i]}:</span><span class="answer-a">${text}</span></div>`;
+    }).join('');
+
+    return `
+      <tr>
+        <td><div class="lead-name">${escHtml(lead.name)}</div></td>
+        <td><div class="lead-phone">${escHtml(lead.phone)}</div></td>
+        <td>
+          <div>${answersPreview}</div>
+          <button class="answers-toggle" onclick="toggleDetail(this)" style="margin-top:6px">▾ Detalhes</button>
+          <div class="answers-detail">${answersDetail}</div>
+        </td>
+        <td><span class="date-text">${dateStr}</span></td>
+        <td><button class="btn-delete" onclick="deleteLead('${lead.uid}')">✕</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ── Toggle answer detail ──
+function toggleDetail(btn) {
+  const detail = btn.nextElementSibling;
+  const isOpen = detail.classList.toggle('open');
+  btn.textContent = isOpen ? '▴ Fechar' : '▾ Detalhes';
+}
+
+// ── Search / Filter ──
+function filterLeads() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  if (!q) return renderLeads(allLeads);
+
+  const filtered = allLeads.filter(l =>
+    l.name.toLowerCase().includes(q) || l.phone.includes(q)
+  );
+  renderLeads(filtered);
+}
+
+// ── Delete ──
+function deleteLead(uid) {
+  if (!confirm('Deseja realmente apagar este lead?')) return;
+
+  fetch(API_BASE + '/api/leads/' + uid, {
+    method: 'DELETE',
+    headers: { 'Authorization': 'Bearer ' + authToken }
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      // Refresh leads from the server to recalculate stats correctly
+      refreshLeads();
+      showToast('Lead removido');
+    }
+  })
+  .catch(() => showToast('Erro ao remover lead'));
+}
+
+// ── Export CSV ──
+function exportCSV() {
+  const a = document.createElement('a');
+  a.href = API_BASE + '/api/leads/export';
+  // Attach token via fetch and download
+  fetch(API_BASE + '/api/leads/export', {
+    headers: { 'Authorization': 'Bearer ' + authToken }
+  })
+  .then(r => r.blob())
+  .then(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'leads.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Exportação iniciada 📥');
+  })
+  .catch(() => showToast('Erro ao exportar'));
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ── Utils ──
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+</script>
+</body>
+</html>

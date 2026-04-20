@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Junior Cardeal | Arbitragem Esportiva</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold-deep: #8B5E00;
+    --gold-mid: #C8860A;
+    --gold-bright: #E8A020;
+    --gold-light: #F5C842;
+    --gold-pale: #FDE68A;
+    --gold-shimmer: #FFF3B0;
+    --dark-1: #0C0800;
+    --dark-2: #120D02;
+    --dark-3: #1C1504;
+    --dark-4: #251C06;
+    --dark-5: #2E2308;
+    --text-main: #FDE8A0;
+    --text-muted: #C9A050;
+    --text-dim: #7A5E20;
+  }
+
+  html { 
+    scroll-behavior: smooth; 
+    background-color: var(--dark-1);
+  }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background-color: transparent;
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Background Image Layer (Fixed to prevent gaps) ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(12,8,0,0.55) 0%, rgba(12,8,0,0.75) 40%, rgba(12,8,0,0.88) 100%),
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(200,134,10,0.15) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(139,94,0,0.10) 0%, transparent 60%),
+      url('bg.jpg'),
+      var(--dark-1);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ── Decorative top border ── */
+  .top-border {
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold-mid), var(--gold-light), var(--gold-mid), transparent);
+    position: relative;
+    z-index: 10;
+  }
+
+  /* ── Main wrapper ── */
+  .wrapper {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 1.5rem 4rem;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    padding: 3rem 0 2rem;
+    width: 100%;
+    max-width: 700px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'Outfit', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    border: 1px solid rgba(200,134,10,0.4);
+    padding: 6px 18px;
+    border-radius: 100px;
+    margin-bottom: 1.8rem;
+    background: rgba(200,134,10,0.08);
+  }
+
+  .logo-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    background: linear-gradient(160deg, var(--gold-pale) 0%, var(--gold-bright) 40%, var(--gold-light) 70%, var(--gold-pale) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  .logo-sub {
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 2.5rem;
+  }
+
+  .divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-mid), transparent);
+    margin: 0 auto 2rem;
+  }
+
+  .headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    font-weight: 400;
+    color: var(--text-main);
+    line-height: 1.5;
+    margin-bottom: 0.9rem;
+  }
+
+  .headline span {
+    font-weight: 700;
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .subheadline {
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.7;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* ── Quiz card ── */
+  .quiz-card {
+    width: 100%;
+    max-width: 680px;
+    background: linear-gradient(145deg, rgba(37,28,6,0.95), rgba(28,21,4,0.98));
+    border: 1px solid rgba(200,134,10,0.25);
+    border-radius: 20px;
+    padding: clamp(1.8rem, 5vw, 3rem);
+    position: relative;
+    overflow: hidden;
+    margin-top: 2.5rem;
+  }
+
+  .quiz-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+  }
+
+  /* corner decorations */
+  .corner {
+    position: absolute;
+    width: 24px; height: 24px;
+    border-color: rgba(200,134,10,0.4);
+    border-style: solid;
+  }
+  .corner.tl { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
+  .corner.tr { top: 12px; right: 12px; border-width: 1px 1px 0 0; }
+  .corner.bl { bottom: 12px; left: 12px; border-width: 0 0 1px 1px; }
+  .corner.br { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
+
+  /* ── Progress bar ── */
+  .progress-section {
+    margin-bottom: 2rem;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .progress-percent {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold-bright);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 100px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold-mid), var(--gold-light));
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 20px;
+    background: linear-gradient(90deg, transparent, rgba(255,243,176,0.6));
+    border-radius: 100px;
+  }
+
+  /* ── Question ── */
+  .question-wrapper {
+    min-height: 260px;
+    position: relative;
+  }
+
+  .question-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    pointer-events: none;
+  }
+
+  .question-slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+    position: relative;
+  }
+
+  .question-slide.exiting {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+
+  .q-number {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-mid);
+    margin-bottom: 0.8rem;
+  }
+
+  .q-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.2rem, 2.8vw, 1.55rem);
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.4;
+    margin-bottom: 1.6rem;
+  }
+
+  /* ── Options ── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(200,134,10,0.2);
+    border-radius: 12px;
+    padding: 14px 18px;
+    color: var(--text-muted);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(200,134,10,0.08), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .option-btn:hover {
+    border-color: rgba(200,134,10,0.5);
+    color: var(--gold-pale);
+    transform: translateX(4px);
+  }
+
+  .option-btn:hover::before { opacity: 1; }
+
+  .option-btn.selected {
+    border-color: var(--gold-bright);
+    background: rgba(200,134,10,0.12);
+    color: var(--gold-pale);
+  }
+
+  .option-dot {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(200,134,10,0.3);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s;
+  }
+
+  .option-btn.selected .option-dot {
+    border-color: var(--gold-bright);
+    background: var(--gold-bright);
+  }
+
+  .option-btn.selected .option-dot::after {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--dark-1);
+  }
+
+  /* ── Analysis screen ── */
+  #analysis-screen {
+    display: none;
+  }
+
+  #analysis-screen.visible {
+    display: block;
+  }
+
+  .analysis-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--text-main);
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .analysis-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+
+  .analysis-icon {
+    width: 64px; height: 64px;
+    margin: 0 auto 1.5rem;
+    background: rgba(200,134,10,0.1);
+    border: 1px solid rgba(200,134,10,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .analysis-icon svg {
+    width: 28px; height: 28px;
+  }
+
+  .analysis-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 100px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  .analysis-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold-mid), var(--gold-light), var(--gold-pale));
+    width: 0%;
+    transition: none;
+    position: relative;
+    background-size: 200% 100%;
+    animation: shimmerBg 2s linear infinite;
+  }
+
+  @keyframes shimmerBg {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .analysis-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 1.5rem;
+  }
+
+  .analysis-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-dim);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.4s ease, transform 0.4s ease, color 0.4s ease;
+  }
+
+  .analysis-step.visible {
+    opacity: 1;
+    transform: translateY(0);
+    color: var(--text-muted);
+  }
+
+  .step-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    flex-shrink: 0;
+    transition: background 0.4s;
+  }
+
+  .analysis-step.visible .step-dot {
+    background: var(--gold-bright);
+  }
+
+  /* ── VSL screen ── */
+  #vsl-screen {
+    display: none;
+    text-align: center;
+  }
+
+  #vsl-screen.visible {
+    display: block;
+    animation: fadeIn 0.7s ease forwards;
+  }
+
+  .vsl-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(200,134,10,0.12);
+    border: 1px solid rgba(200,134,10,0.4);
+    border-radius: 100px;
+    padding: 8px 22px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin-bottom: 1.2rem;
+  }
+
+  .vsl-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0.6rem;
+    line-height: 1.3;
+  }
+
+  .vsl-title .gold { color: var(--gold-light); }
+
+  .vsl-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .vsl-video-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto 1.2rem;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(200,134,10,0.35);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(200,134,10,0.1);
+    aspect-ratio: 9/16;
+    background: #000;
+  }
+
+  /* Target the YouTube player container specifically */
+  #vsl-player {
+    position: absolute;
+    top: -65px;
+    left: 0;
+    width: 100%;
+    height: calc(100% + 130px);
+    border: none;
+    pointer-events: auto;
+  }
+
+  .vsl-video-wrap iframe {
+    position: absolute;
+    top: -65px;
+    left: 0;
+    width: 100%;
+    height: calc(100% + 130px);
+    border: none;
+    pointer-events: auto;
+  }
+
+  .vsl-disclaimer {
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(200,134,10,0.12);
+    border: 1px solid rgba(200,134,10,0.4);
+    border-radius: 100px;
+    padding: 8px 22px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    margin-bottom: 1.5rem;
+  }
+
+  .result-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 1rem;
+    line-height: 1.3;
+  }
+
+  .result-title .gold { color: var(--gold-light); }
+
+  .result-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    max-width: 480px;
+    margin: 0 auto 2rem;
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--gold-deep), var(--gold-mid), var(--gold-bright));
+    border: none;
+    border-radius: 12px;
+    padding: 16px 36px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dark-1);
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 30px rgba(200,134,10,0.3);
+    text-decoration: none;
+  }
+
+  .cta-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold-light));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .cta-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 40px rgba(200,134,10,0.45);
+  }
+
+  .cta-btn:hover::before { opacity: 1; }
+
+  .cta-btn span { position: relative; z-index: 1; }
+
+  .cta-arrow { position: relative; z-index: 1; font-size: 18px; }
+
+  .result-disclaimer {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 1.2rem;
+    line-height: 1.6;
+  }
+
+  /* ── Floating decorative elements ── */
+  .deco-ring {
+    position: fixed;
+    border-radius: 50%;
+    border: 1px solid rgba(200,134,10,0.06);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .deco-1 { width: 500px; height: 500px; top: -200px; right: -150px; }
+  .deco-2 { width: 300px; height: 300px; bottom: 100px; left: -100px; }
+
+  /* ── Stats Section ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+    max-width: 900px;
+    margin: 1.5rem auto 2.5rem;
+    gap: 10px;
+    padding: 1.8rem 1.5rem;
+    background: linear-gradient(135deg, rgba(37,28,6,0.7), rgba(18,13,2,0.85));
+    border: 1px solid rgba(200,134,10,0.2);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow:
+      0 0 30px rgba(200,134,10,0.08),
+      0 4px 20px rgba(0,0,0,0.4),
+      inset 0 1px 0 rgba(200,134,10,0.15);
+  }
+
+  /* Top golden accent line */
+  .stats-grid::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-mid), var(--gold-bright), var(--gold-mid), transparent);
+  }
+
+  /* Subtle shimmer sweep across the container */
+  .stats-grid::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 40%,
+      rgba(200,134,10,0.06) 45%,
+      rgba(245,200,66,0.1) 50%,
+      rgba(200,134,10,0.06) 55%,
+      transparent 60%
+    );
+    background-size: 200% 100%;
+    animation: statsShimmer 5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes statsShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .stat-item {
+    text-align: center;
+    position: relative;
+    padding: 0.5rem 10px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .stat-item.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Staggered delay for each item */
+  .stat-item:nth-child(1) { transition-delay: 0s; }
+  .stat-item:nth-child(2) { transition-delay: 0.15s; }
+  .stat-item:nth-child(3) { transition-delay: 0.3s; }
+  .stat-item:nth-child(4) { transition-delay: 0.45s; }
+
+  /* Vertical dividers */
+  .stat-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: -5px;
+    top: 10%;
+    height: 80%;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(200,134,10,0.35), transparent);
+  }
+
+  .stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, var(--gold-pale) 0%, var(--gold-bright) 50%, var(--gold-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 8px rgba(232,160,32,0.3));
+  }
+
+  .stat-label {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(8px, 1.5vw, 10px);
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    opacity: 0.85;
+  }
+
+  @media (max-width: 600px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px 0;
+      padding: 1.5rem 1rem;
+    }
+    .stat-item:nth-child(2)::after {
+      display: none;
+    }
+  }
+
+  /* ── Ticker ── */
+  .ticker-wrapper {
+    width: 100%;
+    overflow: hidden;
+    border-top: 1px solid rgba(200,134,10,0.15);
+    border-bottom: 1px solid rgba(200,134,10,0.15);
+    padding: 10px 0;
+    margin-bottom: 2rem;
+    background: rgba(200,134,10,0.04);
+    position: relative;
+  }
+
+  .ticker {
+    display: flex;
+    gap: 4rem;
+    white-space: nowrap;
+    animation: ticker 22s linear infinite;
+    width: max-content;
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .ticker-item {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .ticker-dot {
+    display: inline-block;
+    width: 4px; height: 4px;
+    background: var(--gold-mid);
+    border-radius: 50%;
+    margin: 0 1rem;
+    vertical-align: middle;
+  }
+
+  /* ── Lead Capture Form ── */
+  #lead-form-screen {
+    text-align: center;
+  }
+
+  .lead-form-icon {
+    width: 56px; height: 56px;
+    margin: 0 auto 1.2rem;
+    background: rgba(200,134,10,0.1);
+    border: 1px solid rgba(200,134,10,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+
+  .lead-form-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.2rem, 3vw, 1.5rem);
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 0.4rem;
+  }
+
+  .lead-form-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 1.8rem;
+    line-height: 1.6;
+  }
+
+  .lead-input-group {
+    margin-bottom: 1rem;
+    text-align: left;
+  }
+
+  .lead-input-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .lead-input {
+    width: 100%;
+    padding: 14px 18px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(200,134,10,0.2);
+    border-radius: 12px;
+    color: var(--text-main);
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .lead-input:focus {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 0 3px rgba(200,134,10,0.12);
+  }
+
+  .lead-input::placeholder {
+    color: var(--text-dim);
+  }
+
+  .lead-input.error {
+    border-color: #ff4757;
+    box-shadow: 0 0 0 3px rgba(255,71,87,0.12);
+  }
+
+  .lead-error-msg {
+    font-size: 11px;
+    color: #ff4757;
+    margin-top: 4px;
+    display: none;
+  }
+
+  .lead-error-msg.visible { display: block; }
+
+  .lead-submit-btn {
+    width: 100%;
+    padding: 16px;
+    margin-top: 0.8rem;
+    background: linear-gradient(135deg, var(--gold-deep), var(--gold-mid), var(--gold-bright));
+    border: none;
+    border-radius: 12px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dark-1);
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 30px rgba(200,134,10,0.3);
+  }
+
+  .lead-submit-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold-light));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .lead-submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 40px rgba(200,134,10,0.45);
+  }
+
+  .lead-submit-btn:hover::before { opacity: 1; }
+
+  .lead-submit-btn span { position: relative; z-index: 1; }
+
+  .lead-privacy {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 1rem;
+    line-height: 1.6;
+  }
+
+  .lead-privacy svg {
+    vertical-align: -2px;
+    margin-right: 4px;
+  }
+
+  /* ── Pulse Animation for "Saiba Mais" button ── */
+  @keyframes pulse-gold {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(232, 160, 32, 0.7); }
+    70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(232, 160, 32, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(232, 160, 32, 0); }
+  }
+
+  .cta-vsl-container {
+    display: none;
+    margin-top: 2rem;
+  }
+
+  .cta-vsl-container.visible {
+    display: block;
+    animation: fadeIn 0.8s ease forwards;
+  }
+
+  .cta-vsl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: linear-gradient(135deg, var(--gold-deep), var(--gold-mid), var(--gold-bright));
+    color: var(--dark-1);
+    text-decoration: none;
+    padding: 18px 45px;
+    border-radius: 14px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: 0 10px 30px rgba(200, 134, 10, 0.4);
+    transition: all 0.3s ease;
+    animation: pulse-gold 2s infinite;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .cta-vsl-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 15px 40px rgba(200, 134, 10, 0.6);
+    background: linear-gradient(135deg, var(--gold-mid), var(--gold-bright), var(--gold-light));
+  }
+</style>
+</head>
+<body>
+
+<div class="top-border"></div>
+
+<div class="deco-ring deco-1"></div>
+<div class="deco-ring deco-2"></div>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <header>
+    <div class="badge">Acesso Exclusivo · Método Comprovado</div>
+    <div class="logo-name">Junior Cardeal</div>
+    <div class="logo-sub">Arbitragem Esportiva Profissional</div>
+    <div class="divider"></div>
+    <h1 class="headline">
+      Descubra se você está pronto para<br>
+      <span>lucrar sem depender do resultado</span>
+    </h1>
+    <p class="subheadline">Responda 5 perguntas rápidas e veja qual o seu perfil ideal de operação com Surebet.</p>
+  </header>
+
+  <!-- Statistics Section -->
+  <div class="stats-grid">
+    <div class="stat-item">
+      <div class="stat-value">Ao vivo</div>
+      <div class="stat-label">Operações todos os dias</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">Networking</div>
+      <div class="stat-label">Maior grupo do mercado</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">+500</div>
+      <div class="stat-label">Alunos formados</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">4 Anos</div>
+      <div class="stat-label">De operação</div>
+    </div>
+  </div>
+
+  <!-- Ticker -->
+  <div class="ticker-wrapper" style="width:100%; max-width:680px; border-radius:12px;">
+    <div class="ticker">
+      <span class="ticker-item">Lucro garantido matematicamente</span><span class="ticker-dot"></span>
+      <span class="ticker-item">Sem dependência de resultado</span><span class="ticker-dot"></span>
+      <span class="ticker-item">Opera 24h por dia</span><span class="ticker-dot"></span>
+      <span class="ticker-item">Método validado</span><span class="ticker-dot"></span>
+      <span class="ticker-item">Surebet profissional</span><span class="ticker-dot"></span>
+      <span class="ticker-item">Lucro garantido matematicamente</span><span class="ticker-dot"></span>
+      <span class="ticker-item">Sem dependência de resultado</span><span class="ticker-dot"></span>
+      <span class="ticker-item">Opera 24h por dia</span><span class="ticker-dot"></span>
+      <span class="ticker-item">Método validado</span><span class="ticker-dot"></span>
+      <span class="ticker-item">Surebet profissional</span><span class="ticker-dot"></span>
+    </div>
+  </div>
+
+  <!-- QUIZ CARD -->
+  <div class="quiz-card">
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+
+    <!-- Lead Capture Form -->
+    <div id="lead-form-screen">
+      <div class="lead-form-icon">👤</div>
+      <div class="lead-form-title">Antes de começar, nos diga quem é você</div>
+      <div class="lead-form-subtitle">Preencha seus dados para receber a análise personalizada do seu perfil.</div>
+
+      <div class="lead-input-group">
+        <label class="lead-input-label" for="lead-name">Seu nome</label>
+        <input class="lead-input" id="lead-name" type="text" placeholder="Digite seu nome completo" autocomplete="name">
+        <div class="lead-error-msg" id="error-name">Por favor, insira seu nome.</div>
+      </div>
+
+      <div class="lead-input-group">
+        <label class="lead-input-label" for="lead-phone">WhatsApp / Telefone</label>
+        <input class="lead-input" id="lead-phone" type="tel" placeholder="(00) 00000-0000" autocomplete="tel">
+        <div class="lead-error-msg" id="error-phone">Por favor, insira um telefone válido.</div>
+      </div>
+
+      <button class="lead-submit-btn" onclick="submitLeadForm()">
+        <span>Iniciar Análise de Perfil →</span>
+      </button>
+
+      <p class="lead-privacy">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1.5A2.25 2.25 0 003.75 3.75V5h-.5a.75.75 0 00-.75.75v4.5c0 .414.336.75.75.75h5.5a.75.75 0 00.75-.75v-4.5a.75.75 0 00-.75-.75h-.5V3.75A2.25 2.25 0 006 1.5zm1.25 3.5h-2.5V3.75a1.25 1.25 0 012.5 0V5z" fill="%237A5E20"/></svg>
+        Seus dados estão seguros e não serão compartilhados.
+      </p>
+    </div>
+
+    <!-- Progress bar (initially hidden) -->
+    <div class="progress-section" id="progress-section" style="display:none">
+      <div class="progress-header">
+        <span class="progress-label">Seu perfil</span>
+        <span class="progress-percent" id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Quiz questions (initially hidden) -->
+    <div id="quiz-screen" style="display:none">
+      <div class="question-wrapper" id="question-wrapper"></div>
+    </div>
+
+    <!-- Analysis screen -->
+    <div id="analysis-screen">
+      <div class="analysis-icon">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="14" cy="14" r="13" stroke="#C8860A" stroke-width="1.5"/>
+          <path d="M7 14.5l4.5 4.5 9.5-10" stroke="#E8A020" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="check-path"/>
+        </svg>
+      </div>
+      <div class="analysis-title">Analisando seu perfil de apostador</div>
+      <div class="analysis-subtitle">Aguarde enquanto identificamos a melhor<br>estratégia de operação para o seu perfil.</div>
+      <div class="analysis-track">
+        <div class="analysis-fill" id="analysis-fill"></div>
+      </div>
+      <div id="analysis-pct" style="text-align:right; font-size:12px; color:var(--gold-bright); font-weight:600; margin-top:6px;">0%</div>
+      <div class="analysis-steps" id="analysis-steps">
+        <div class="analysis-step" data-delay="600">
+          <div class="step-dot"></div>
+          <span>Mapeando perfil de risco e capital disponível…</span>
+        </div>
+        <div class="analysis-step" data-delay="2000">
+          <div class="step-dot"></div>
+          <span>Cruzando com banco de dados de operadores…</span>
+        </div>
+        <div class="analysis-step" data-delay="3500">
+          <div class="step-dot"></div>
+          <span>Calculando potencial de retorno mensal…</span>
+        </div>
+        <div class="analysis-step" data-delay="4800">
+          <div class="step-dot"></div>
+          <span>Definindo estratégia de entrada no mercado…</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- VSL screen -->
+    <div id="vsl-screen">
+      <div class="vsl-badge">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="#C8860A"/><path d="M4 7l2.5 2.5 4-5" stroke="#E8A020" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Perfil identificado
+      </div>
+      <div class="vsl-title" id="vsl-title">Você tem <span class="gold">alto potencial</span><br>para arbitragem esportiva</div>
+      <p class="vsl-desc" id="vsl-desc">Assista ao vídeo abaixo e descubra como começar a lucrar com Surebet.</p>
+      <div class="vsl-video-wrap">
+        <div id="vsl-player"></div>
+      </div>
+
+      <!-- Pulsing CTA Button — appears 8s before video ends -->
+      <div id="vsl-cta" class="cta-vsl-container">
+        <a href="https://wa.me/5581998374942?text=Ol%C3%A1%20tenho%20interesse%20na%20mentoria" target="_blank" rel="noopener" class="cta-vsl-btn">
+          Saiba Mais
+          <span class="cta-arrow">→</span>
+        </a>
+      </div>
+
+      <p class="vsl-disclaimer" style="margin-top: 1.5rem;">Vagas limitadas · Acesso mediante análise de perfil</p>
+    </div>
+
+  </div>
+  <!-- /QUIZ CARD -->
+
+</div>
+
+<!-- Load YouTube IFrame API -->
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+// ── API Base ──
+// ── Config ──
+const API_BASE = window.location.port === '3000' ? window.location.origin : 'http://localhost:3000';
+
+// ── Lead Data ──
+var leadName = '';
+var leadPhone = '';
+
+// ── YouTube Player & CTA Logic ──
+let player = null;
+let playerCheckInterval = null;
+let ytAPIReady = false;
+let pendingPlayerInit = false;
+
+// Global callback required by the YouTube IFrame API
+window.onYouTubeIframeAPIReady = function() {
+  ytAPIReady = true;
+  if (pendingPlayerInit) {
+    pendingPlayerInit = false;
+    initVSLPlayer();
+  }
+};
+
+function initVSLPlayer() {
+  // Prevent double-init
+  if (player) return;
+
+  player = new YT.Player('vsl-player', {
+    width: '100%',
+    height: '100%',
+    videoId: 'dpsCWmmkUSg',
+    playerVars: {
+      autoplay: 1,
+      controls: 0,
+      modestbranding: 1,
+      rel: 0,
+      showinfo: 0,
+      iv_load_policy: 3,
+      playsinline: 1,
+      playlist: 'dpsCWmmkUSg',
+      loop: 1,
+      mute: 0
+    },
+    events: {
+      onReady: function(event) {
+        event.target.playVideo();
+      },
+      onStateChange: function(event) {
+        if (event.data === YT.PlayerState.PLAYING && !playerCheckInterval) {
+          playerCheckInterval = setInterval(checkVideoTime, 500);
+        }
+      }
+    }
+  });
+}
+
+function checkVideoTime() {
+  if (!player || typeof player.getDuration !== 'function') return;
+
+  var duration = player.getDuration();
+  var currentTime = player.getCurrentTime();
+
+  // Show button when 8 seconds or less remain
+  if (duration > 0 && (duration - currentTime) <= 8) {
+    var cta = document.getElementById('vsl-cta');
+    if (cta) cta.classList.add('visible');
+    clearInterval(playerCheckInterval);
+    playerCheckInterval = null;
+  }
+}
+
+// ── Phone mask ──
+function phoneMask(input) {
+  var v = input.value.replace(/\D/g, '');
+  if (v.length > 11) v = v.substring(0, 11);
+  if (v.length > 6) {
+    input.value = '(' + v.substring(0, 2) + ') ' + v.substring(2, 7) + '-' + v.substring(7);
+  } else if (v.length > 2) {
+    input.value = '(' + v.substring(0, 2) + ') ' + v.substring(2);
+  } else if (v.length > 0) {
+    input.value = '(' + v;
+  }
+}
+
+// Attach phone mask
+document.getElementById('lead-phone').addEventListener('input', function() { phoneMask(this); });
+
+// ── Lead Form Submission ──
+function submitLeadForm() {
+  var nameInput = document.getElementById('lead-name');
+  var phoneInput = document.getElementById('lead-phone');
+  var errorName = document.getElementById('error-name');
+  var errorPhone = document.getElementById('error-phone');
+  var valid = true;
+
+  // Reset
+  nameInput.classList.remove('error');
+  phoneInput.classList.remove('error');
+  errorName.classList.remove('visible');
+  errorPhone.classList.remove('visible');
+
+  var name = nameInput.value.trim();
+  var phone = phoneInput.value.trim();
+
+  if (!name || name.length < 2) {
+    nameInput.classList.add('error');
+    errorName.classList.add('visible');
+    valid = false;
+  }
+
+  var phoneDigits = phone.replace(/\D/g, '');
+  if (phoneDigits.length < 10) {
+    phoneInput.classList.add('error');
+    errorPhone.classList.add('visible');
+    valid = false;
+  }
+
+  if (!valid) return;
+
+  leadName = name;
+  leadPhone = phone;
+
+  // Hide form, show quiz
+  var formScreen = document.getElementById('lead-form-screen');
+  formScreen.style.opacity = '0';
+  formScreen.style.transform = 'translateY(-10px)';
+  formScreen.style.transition = 'opacity 0.4s, transform 0.4s';
+
+  setTimeout(function() {
+    formScreen.style.display = 'none';
+    document.getElementById('progress-section').style.display = 'block';
+    document.getElementById('quiz-screen').style.display = 'block';
+
+    // Build first question
+    var first = buildSlide(0);
+    wrapper.appendChild(first);
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() { first.classList.add('active'); });
+    });
+  }, 400);
+}
+
+// ── Send lead data to server ──
+function sendLeadToServer() {
+  var payload = {
+    name: leadName,
+    phone: leadPhone,
+    answers: answers
+  };
+
+  fetch(API_BASE + '/api/leads', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    console.log('Lead salvo:', data);
+  })
+  .catch(function(err) {
+    console.error('Erro ao salvar lead:', err);
+  });
+}
+
+// ── Quiz Data ──
+var questions = [
+  {
+    text: "Qual o seu nível de conhecimento sobre apostas esportivas?",
+    options: ["Iniciante", "Intermediário", "Avançado"]
+  },
+  {
+    text: "Quanto tempo você consegue dedicar por dia para analisar oportunidades?",
+    options: ["Menos de 1 hora", "Entre 1 e 3 horas", "Mais de 3 horas"]
+  },
+  {
+    text: "Como você lida com investimentos financeiros?",
+    options: ["Evito ao máximo", "Aceito riscos moderados", "Busco maiores retornos mesmo com risco"]
+  },
+  {
+    text: "Você já ouviu falar em arbitragem esportiva (Surebet)?",
+    options: ["Nunca ouvi falar", "Já ouvi, mas não entendo", "Já conheço o conceito"]
+  },
+  {
+    text: "Qual valor você estaria disposto a começar a operar nesse mercado?",
+    options: ["Até R$ 3.000,00", "Entre R$ 3.000,00 e R$ 5.000,00", "Acima de R$ 5.000,00"]
+  }
+];
+
+var TOTAL = questions.length;
+var current = 0;
+var answers = [];
+
+var wrapper = document.getElementById('question-wrapper');
+var progressFill = document.getElementById('progress-fill');
+var progressPct = document.getElementById('progress-pct');
+
+function buildSlide(index) {
+  var q = questions[index];
+  var slide = document.createElement('div');
+  slide.className = 'question-slide';
+  slide.innerHTML =
+    '<div class="q-number">Pergunta ' + (index + 1) + ' de ' + TOTAL + '</div>' +
+    '<div class="q-text">' + q.text + '</div>' +
+    '<div class="options">' +
+      q.options.map(function(opt, i) {
+        return '<button class="option-btn" data-idx="' + i + '">' +
+          '<div class="option-dot"></div>' +
+          '<span>' + opt + '</span>' +
+        '</button>';
+      }).join('') +
+    '</div>';
+
+  slide.querySelectorAll('.option-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() { selectAnswer(btn, slide, index); });
+  });
+  return slide;
+}
+
+function setProgress(step) {
+  var pct = Math.round((step / TOTAL) * 100);
+  progressFill.style.width = pct + '%';
+  progressPct.textContent = pct + '%';
+}
+
+function selectAnswer(btn, slide, index) {
+  slide.querySelectorAll('.option-btn').forEach(function(b) { b.classList.remove('selected'); });
+  btn.classList.add('selected');
+  answers[index] = parseInt(btn.dataset.idx);
+
+  setTimeout(function() {
+    if (index < TOTAL - 1) {
+      goNext(slide, index);
+    } else {
+      finishQuiz(slide);
+    }
+  }, 320);
+}
+
+function goNext(currentSlide, index) {
+  currentSlide.classList.add('exiting');
+  setProgress(index + 1);
+
+  setTimeout(function() {
+    currentSlide.remove();
+    current = index + 1;
+    var next = buildSlide(current);
+    wrapper.appendChild(next);
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() { next.classList.add('active'); });
+    });
+  }, 380);
+}
+
+function finishQuiz(lastSlide) {
+  lastSlide.classList.add('exiting');
+  setProgress(TOTAL);
+
+  // Send lead data to server as soon as quiz is complete
+  sendLeadToServer();
+
+  setTimeout(function() {
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('progress-section').style.display = 'none';
+    startAnalysis();
+  }, 400);
+}
+
+function startAnalysis() {
+  var screen = document.getElementById('analysis-screen');
+  screen.classList.add('visible');
+
+  var fill = document.getElementById('analysis-fill');
+  var pctEl = document.getElementById('analysis-pct');
+  var steps = document.querySelectorAll('.analysis-step');
+
+  var duration = 6000;
+  var start = performance.now();
+
+  function animate(now) {
+    var elapsed = now - start;
+    var progress = Math.min(elapsed / duration, 1);
+    var eased = 1 - Math.pow(1 - progress, 3);
+    var pct = Math.round(eased * 100);
+    fill.style.width = pct + '%';
+    pctEl.textContent = pct + '%';
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      setTimeout(showResult, 300);
+    }
+  }
+
+  requestAnimationFrame(animate);
+
+  steps.forEach(function(step) {
+    var delay = parseInt(step.dataset.delay);
+    setTimeout(function() { step.classList.add('visible'); }, delay);
+  });
+}
+
+function showResult() {
+  document.getElementById('analysis-screen').style.display = 'none';
+  var vslScreen = document.getElementById('vsl-screen');
+
+  var scoreMap = answers.map(function(a) { return a; });
+  var avgScore = scoreMap.length ? scoreMap.reduce(function(s, v) { return s + v; }, 0) / scoreMap.length : 1;
+
+  if (avgScore < 0.8) {
+    document.getElementById('vsl-title').innerHTML = 'Você tem <span class="gold">potencial a desenvolver</span><br>na arbitragem esportiva';
+    document.getElementById('vsl-desc').textContent = 'Mesmo partindo do zero, o método foi desenhado para te guiar passo a passo. Assista:';
+  } else if (avgScore < 1.6) {
+    document.getElementById('vsl-title').innerHTML = 'Você tem <span class="gold">bom perfil</span><br>para arbitragem esportiva';
+    document.getElementById('vsl-desc').textContent = 'Seu perfil é muito promissor. Assista ao vídeo e veja como acelerar seus resultados:';
+  } else {
+    document.getElementById('vsl-title').innerHTML = 'Você tem <span class="gold">perfil avançado</span><br>para arbitragem esportiva';
+    document.getElementById('vsl-desc').textContent = 'Excelente aptidão identificada. Assista ao vídeo e descubra o próximo passo:';
+  }
+
+  // Show VSL screen first, then init player
+  vslScreen.classList.add('visible');
+
+  // Initialize YouTube player (only after the container is visible)
+  if (ytAPIReady) {
+    initVSLPlayer();
+  } else {
+    // API hasn't loaded yet — flag for deferred init
+    pendingPlayerInit = true;
+  }
+}
+
+// ── Stats reveal on scroll ──
+(function() {
+  var statsGrid = document.querySelector('.stats-grid');
+  if (!statsGrid) return;
+
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        var items = entry.target.querySelectorAll('.stat-item');
+        items.forEach(function(item) { item.classList.add('revealed'); });
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  observer.observe(statsGrid);
+})();
+</script>
+</body>
+</html>
