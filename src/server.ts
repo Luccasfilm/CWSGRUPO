@@ -215,7 +215,7 @@ async function start(): Promise<void> {
     app.listen(PORT, () => {
       console.log(`\n🚀 Servidor rodando em http://localhost:${PORT}`);
       console.log(`📊 Painel admin em http://localhost:${PORT}/admin`);
-      console.log(`🗄️  Conectado ao SQLite\n`);
+      console.log(`🗄️  Conectado ao PostgreSQL\n`);
     });
   } catch (err) {
     console.error("❌ Falha ao iniciar servidor:", err);
